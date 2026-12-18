@@ -44,7 +44,7 @@ async function connect() {
   assert.ok(endpoint, 'Isolated updater app must start CDP');
   browser = await chromium.connectOverCDP(endpoint);
   page = browser.contexts()[0].pages()[0];
-  await page.waitForSelector('#update-panel');
+  await page.waitForSelector('#update-check-trigger');
 }
 const appVersion = () => page.evaluate(() => window.__TAURI_INTERNALS__.invoke('plugin:app|version'));
 try {
@@ -104,6 +104,8 @@ try {
   await expect.poll(appVersion, { timeout: 30000 }).toBe('0.3.1');
   assert.equal(await readFile(marker, 'utf8'), 'Keep existing app data.');
   assert.equal(await readFile(fixture, 'utf8'), 'Preserve this source.');
+  await expect(page.locator('#update-panel')).toBeHidden({ timeout: 30000 });
+  await page.locator('#update-check-trigger').click();
   await expect(page.locator('#update-status')).toContainText('sudah versi terbaru', { timeout: 30000 });
   await page.screenshot({ path: path.join(review, 'upgraded.png') });
   await page.evaluate(() => window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: 'main' }));

@@ -89,6 +89,24 @@ test('duplicate checks are ignored while a check is pending', async () => {
   await first;
 });
 
+test('controller preserves manual flag on up-to-date and error so background checks stay quiet', async () => {
+  const states = [];
+  const bg = createUpdateController({
+    check: async () => null,
+    onState: state => states.push(state),
+    canInstall: () => '',
+    setLocked: () => {},
+    install: async () => {},
+  });
+  await bg.check(false);
+  assert.equal(states.at(-1).status, 'up-to-date');
+  assert.equal(states.at(-1).manual, false);
+
+  await bg.check(true);
+  assert.equal(states.at(-1).status, 'up-to-date');
+  assert.equal(states.at(-1).manual, true);
+});
+
 test('release metadata must be stable, bounded, signed, and hosted by this repository', () => {
   const update = {
     version: '0.3.1', body: 'Perbaikan.',

@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cache_cleaner;
 mod engine;
 mod markdown;
 
@@ -101,6 +102,8 @@ fn main() {
             app.manage(lock);
             let journal = data_dir.join("last-rename.json");
             app.manage(Mutex::new(Engine::new(journal)));
+            let cache_config = data_dir.join("cache-folders.json");
+            app.manage(cache_cleaner::CacheCleanerState::new(cache_config));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -120,7 +123,12 @@ fn main() {
             markdown::markdown_link,
             markdown::open_external_target,
             markdown::take_pending_markdown,
-            markdown::open_web_link
+            markdown::open_web_link,
+            cache_cleaner::scan_cache_items,
+            cache_cleaner::clean_cache_items,
+            cache_cleaner::add_custom_cache_folder,
+            cache_cleaner::remove_custom_cache_folder,
+            cache_cleaner::open_cache_folder
         ])
         .run(tauri::generate_context!())
         .expect("Tidak bisa menjalankan Saku");

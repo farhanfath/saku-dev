@@ -1,6 +1,6 @@
 {
   "name": "saku",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "repository": {
@@ -17,8 +17,9 @@
     "desktop": "tauri dev",
     "desktop:build": "tauri build --bundles nsis",
     "test": "node --test tests/*.test.js",
-    "test:desktop": "tauri build --debug --no-bundle --config tests/tauri.smoke.json && node tests/desktop-smoke.mjs && node tests/desktop-close.mjs && node tests/markdown-smoke.mjs",
+    "test:desktop": "tauri build --debug --no-bundle --config tests/tauri.smoke.json && node tests/desktop-smoke.mjs && node tests/desktop-close.mjs && node tests/markdown-smoke.mjs && node tests/cache-smoke.mjs",
     "test:markdown": "tauri build --debug --no-bundle --config tests/tauri.smoke.json && node tests/markdown-smoke.mjs",
+    "test:cache": "tauri build --debug --no-bundle --config tests/tauri.smoke.json && node tests/cache-smoke.mjs",
     "test:close": "tauri build --debug --no-bundle --config tests/tauri.smoke.json && node tests/desktop-close.mjs"
   },
   "dependencies": {

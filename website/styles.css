@@ -88,7 +88,8 @@ h1 span { color: var(--teal); }
 h2 { font-size: clamp(34px, 4.3vw, 56px); font-weight: 620; letter-spacing: -.035em; line-height: 1.08; }
 .section-heading p, .install-intro > p, .faq-heading p { max-width: 385px; color: var(--ink-soft); font-size: 14px; line-height: 1.75; }
 .tool-row { display: grid; grid-template-columns: .78fr 1.22fr; gap: 9%; align-items: center; padding: 76px 0; border-bottom: 1px solid var(--line); }
-.tool-markdown { grid-template-columns: 1.22fr .78fr; padding-bottom: 0; border-bottom: 0; }
+.tool-markdown { grid-template-columns: 1.22fr .78fr; }
+.tool-cache { padding-bottom: 0; border-bottom: 0; }
 .tool-copy { max-width: 370px; }
 .tool-label { display: inline-flex; align-items: center; gap: 10px; color: #527078; font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
 .tool-glyph { position: relative; width: 28px; height: 28px; display: grid; align-content: center; gap: 3px; padding: 6px; border-radius: 5px; background: var(--pale); }
@@ -97,6 +98,10 @@ h2 { font-size: clamp(34px, 4.3vw, 56px); font-weight: 620; letter-spacing: -.03
 .glyph-markdown { align-content: center; justify-items: start; gap: 3px; }
 .glyph-markdown i { height: 2px; width: 100%; border-radius: 2px; background: var(--teal); }
 .glyph-markdown i:last-child { width: 64%; }
+.glyph-cache { grid-template-columns: repeat(3, 1fr); align-items: end; gap: 3px; padding: 6px 5px; }
+.glyph-cache i { display: block; border-radius: 2px; background: var(--teal); height: 7px; }
+.glyph-cache i:nth-child(2) { height: 14px; }
+.glyph-cache i:nth-child(3) { height: 10px; }
 .tool-copy h3 { margin-top: 19px; font-size: clamp(29px, 3.3vw, 37px); font-weight: 610; letter-spacing: -.03em; line-height: 1.12; }
 .tool-copy > p { margin-top: 18px; color: var(--ink-soft); font-size: 14px; line-height: 1.8; }
 .plain-list { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
@@ -105,7 +110,7 @@ h2 { font-size: clamp(34px, 4.3vw, 56px); font-weight: 620; letter-spacing: -.03
 .feature-image { overflow: hidden; border: 1px solid #dce5e3; border-radius: 8px; background: #f8faf9; }
 .feature-image img { aspect-ratio: 1.512; }
 .feature-image figcaption { padding: 12px 15px; border-top: 1px solid #e6ecea; color: #53696d; font-size: 11px; }
-.image-rename { transform: rotate(.35deg); }.image-markdown { transform: rotate(-.35deg); }
+.image-rename { transform: rotate(.35deg); }.image-markdown { transform: rotate(-.35deg); }.image-cache { transform: rotate(.35deg); }
 
 .install-section { padding: 95px 0; color: #f3f8f6; background: var(--petrol); }
 .install-layout { display: grid; grid-template-columns: .9fr 1.1fr; gap: 13%; align-items: start; }
@@ -181,7 +186,8 @@ h2 { font-size: clamp(34px, 4.3vw, 56px); font-weight: 620; letter-spacing: -.03
   .section-heading { grid-template-columns: 1fr; gap: 15px; padding-bottom: 35px; }
   h2 { font-size: 37px; }.section-heading p, .install-intro > p, .faq-heading p { font-size: 13px; }
   .tool-row, .tool-markdown { display: flex; flex-direction: column; align-items: stretch; gap: 30px; padding: 40px 0; }
-  .tool-markdown { flex-direction: column-reverse; padding-bottom: 0; }
+  .tool-markdown { flex-direction: column-reverse; }
+  .tool-cache { padding-bottom: 0; }
   .tool-copy { max-width: none; }.tool-copy h3 { font-size: 34px; }.tool-copy > p { font-size: 13px; }
   .feature-image img { aspect-ratio: 1.512; }
   .install-section { padding: 72px 0; }.install-layout { grid-template-columns: 1fr; gap: 40px; }

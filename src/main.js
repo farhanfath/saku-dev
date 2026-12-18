@@ -9,6 +9,7 @@ import { check as checkUpdate } from '@tauri-apps/plugin-updater';
 import { splitName, sizeLabel, summarize } from './model.js';
 import { confirmAction } from './dialog.js';
 import { createMarkdown } from './markdown.js';
+import { createCacheCleaner } from './cache-cleaner.js';
 import { createUpdateController } from './update-controller.js';
 import { isSafeUpdate } from './update-policy.js';
 
@@ -25,17 +26,26 @@ let allowClose = false;
 let activeTool = 'batch';
 let updatesLocked = false;
 const markdown = createMarkdown();
+const cacheCleaner = createCacheCleaner();
+
+const toolTitles = {
+  batch: 'Batch Rename',
+  markdown: 'Markdown',
+  cache: 'Pembersih Cache',
+};
 
 function showTool(tool) {
   activeTool = tool;
   $('rename-tool').hidden = tool !== 'batch';
   $('markdown-tool').hidden = tool !== 'markdown';
+  $('cache-tool').hidden = tool !== 'cache';
   $('main').classList.toggle('markdown-active', tool === 'markdown');
   document.querySelectorAll('[data-tool]').forEach(link => {
     if (link.dataset.tool === tool) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
-  document.title = `${tool === 'markdown' ? 'Markdown' : 'Batch Rename'} · Saku`;
+  document.title = `${toolTitles[tool] || 'Batch Rename'} · Saku`;
+  if (tool === 'cache') cacheCleaner.onShow();
 }
 document.querySelectorAll('[data-tool]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); showTool(link.dataset.tool); }));
 
@@ -223,21 +233,43 @@ const updater = createUpdateController({
   },
   onState: renderUpdateState,
   canInstall() {
-    if (busy || checking || markdown.isBusy()) return 'Tunggu operasi file selesai sebelum memasang pembaruan.';
+    if (busy || checking || markdown.isBusy() || cacheCleaner.isBusy()) return 'Tunggu operasi file selesai sebelum memasang pembaruan.';
     if (summarize(rows).changed || markdown.isDirty()) return 'Simpan dokumen Markdown dan selesaikan atau reset draft rename sebelum memasang pembaruan.';
     return '';
   },
   setLocked(value) {
     updatesLocked = value;
     markdown.setUpdatesLocked(value);
+    cacheCleaner.setUpdatesLocked(value);
     updateUI();
   },
   install: update => update.install(),
 });
 
+let updateAutoHideTimer;
+
+function shouldShowUpdateToast(state) {
+  if (!native) return false;
+  if (['available', 'downloading', 'ready', 'installing', 'installed'].includes(state.status)) return true;
+  if (state.manual && ['checking', 'up-to-date', 'error'].includes(state.status)) return true;
+  return false;
+}
+
 function renderUpdateState(state) {
+  clearTimeout(updateAutoHideTimer);
+  const bar = $('sidebar-update-bar');
+  if (bar) bar.hidden = !native;
+  const trigger = $('update-check-trigger');
+  const inFlight = ['checking', 'downloading', 'installing', 'installed'].includes(state.status);
+  if (trigger) {
+    trigger.disabled = inFlight;
+    trigger.textContent = state.status === 'checking' && state.manual ? 'Memeriksa…' : 'Cek pembaruan';
+  }
+
   const panel = $('update-panel');
-  panel.hidden = !native;
+  const visible = shouldShowUpdateToast(state);
+  panel.hidden = !visible;
+
   $('update-status').textContent = ({
     idle: 'Versi aplikasi',
     checking: 'Memeriksa versi terbaru…',
@@ -266,16 +298,34 @@ function renderUpdateState(state) {
     progress.removeAttribute('value');
     progress.setAttribute('aria-label', 'Unduhan berjalan');
   }
-  $('update-check').disabled = ['checking', 'downloading', 'installing', 'installed'].includes(state.status);
-  $('update-check').textContent = state.status === 'error' ? 'Coba lagi' : 'Cek pembaruan';
+  const closeBtn = $('update-close');
+  if (closeBtn) closeBtn.hidden = ['downloading', 'installing', 'installed'].includes(state.status);
+  $('update-check').hidden = state.status !== 'error';
+  $('update-check').disabled = inFlight;
+  $('update-check').textContent = 'Coba lagi';
   $('update-later').hidden = !['available', 'ready'].includes(state.status);
   $('update-download').hidden = state.status !== 'available';
   $('update-install').hidden = state.status !== 'ready';
   $('update-download').disabled = state.status === 'downloading';
   $('update-install').disabled = state.status === 'installing';
+
+  if (visible && state.status === 'up-to-date') {
+    updateAutoHideTimer = setTimeout(() => {
+      if (updater.state.status === 'up-to-date') panel.hidden = true;
+    }, 5000);
+  }
 }
 
 $('update-check').addEventListener('click', () => updater.check(true));
+$('update-check-trigger')?.addEventListener('click', () => updater.check(true));
+$('update-close')?.addEventListener('click', () => {
+  if (['available', 'ready'].includes(updater.state.status)) {
+    updater.later();
+  } else {
+    clearTimeout(updateAutoHideTimer);
+    $('update-panel').hidden = true;
+  }
+});
 $('update-download').addEventListener('click', () => updater.download());
 $('update-install').addEventListener('click', () => updater.install());
 $('update-later').addEventListener('click', () => updater.later());
@@ -345,8 +395,9 @@ $('undo-batch').addEventListener('click', undoBatch);
 $('recover').addEventListener('click', undoBatch);
 document.addEventListener('keydown', event => {
   if (updatesLocked) { event.preventDefault(); return; }
-  if ($('confirm-dialog').open) return;
+  if ($('confirm-dialog').open || $('cache-custom-dialog')?.open) return;
   if (activeTool === 'markdown') { if (!event.defaultPrevented) markdown.keydown(event); return; }
+  if (activeTool === 'cache') return;
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'o') { event.preventDefault(); chooseFiles(); }
   if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') { event.preventDefault(); $('apply-names').click(); }
 });
@@ -360,13 +411,18 @@ if (native) {
     if (event.payload.type === 'drop') {
       if (updatesLocked) return;
       if (activeTool === 'markdown') markdown.drop(event.payload.paths);
-      else importPaths(event.payload.paths);
+      else if (activeTool === 'batch') importPaths(event.payload.paths);
     }
   }).catch(error => notify(`Drag-and-drop belum tersedia: ${error}. Gunakan tombol Tambah file.`, 'error'));
   window.onCloseRequested(async event => {
     if (allowClose) return;
     if (updatesLocked) return;
-    if (busy || markdown.isBusy()) { event.preventDefault(); (activeTool === 'markdown' ? markdown.notify : notify)('Tunggu operasi file selesai sebelum menutup aplikasi.'); return; }
+    if (busy || markdown.isBusy() || cacheCleaner.isBusy()) {
+      event.preventDefault();
+      const targetNotify = activeTool === 'markdown' ? markdown.notify : activeTool === 'cache' ? cacheCleaner.notify : notify;
+      targetNotify('Tunggu operasi selesai sebelum menutup aplikasi.');
+      return;
+    }
     if (summarize(rows).changed || markdown.isDirty()) {
       event.preventDefault();
       const description = markdown.isDirty() ? 'Ada perubahan Markdown yang belum disimpan. Perubahan tersebut dan draft rename yang belum diterapkan akan dibuang.' : 'Nama file belum berubah. Draft yang belum diterapkan akan dibuang.';
@@ -375,6 +431,8 @@ if (native) {
   }).catch(error => notify(`Peringatan saat menutup belum tersedia: ${error}`, 'error'));
   await refreshStatus();
   getVersion().then(version => {
+    const versionEl = $('sidebar-version');
+    if (versionEl) versionEl.textContent = `v${version}`;
     if (updater.state.status === 'idle') $('update-status').textContent = `Versi ${version}`;
   }).catch(() => {});
   updater.check();

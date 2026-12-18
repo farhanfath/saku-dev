@@ -18,10 +18,10 @@ export function createUpdateController({ check, onState, canInstall, setLocked, 
       await update?.close();
       update = await check();
       publish(update
-        ? { status: 'available', version: update.version, notes: update.body || '' }
-        : { status: 'up-to-date' });
+        ? { status: 'available', version: update.version, notes: update.body || '', manual }
+        : { status: 'up-to-date', manual });
     } catch {
-      publish({ status: 'error', message: 'Tidak bisa memeriksa pembaruan. Periksa koneksi internet lalu coba lagi.' });
+      publish({ status: 'error', manual, message: 'Tidak bisa memeriksa pembaruan. Periksa koneksi internet lalu coba lagi.' });
     } finally {
       operation = false;
     }
@@ -43,7 +43,7 @@ export function createUpdateController({ check, onState, canInstall, setLocked, 
     } catch {
       await update.close().catch(() => {});
       update = null;
-      publish({ status: 'error', message: 'Unduhan gagal. Periksa koneksi internet lalu coba lagi.' });
+      publish({ status: 'error', manual: true, message: 'Unduhan gagal. Periksa koneksi internet lalu coba lagi.' });
     } finally {
       operation = false;
     }

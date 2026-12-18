@@ -10,21 +10,14 @@
     <div class="app-shell">
       <aside class="sidebar" aria-label="Navigasi aplikasi">
         <div class="brand"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><strong>Saku</strong></div>
-        <nav><a id="nav-batch" href="#rename" data-tool="batch" class="nav-item" aria-current="page"><i class="ph ph-text-aa" aria-hidden="true"></i>Batch Rename</a><a id="nav-markdown" href="#markdown" data-tool="markdown" class="nav-item"><i class="ph ph-markdown-logo" aria-hidden="true"></i>Markdown</a></nav>
-        <section id="update-panel" class="update-panel" aria-label="Pembaruan Saku" hidden>
-          <strong>Pembaruan Saku</strong>
-          <p id="update-status" role="status" aria-live="polite">Versi 0.3.0</p>
-          <p id="update-message" class="update-message" hidden></p>
-          <div id="update-notes" class="update-notes" hidden></div>
-          <progress id="update-progress" max="100" value="0" hidden aria-label="Progres unduhan"></progress>
-          <div class="update-actions">
-            <button id="update-check" class="text-button" type="button">Cek pembaruan</button>
-            <button id="update-later" class="button small secondary" type="button" hidden>Nanti</button>
-            <button id="update-download" class="button small primary" type="button" hidden>Unduh</button>
-            <button id="update-install" class="button small primary" type="button" hidden>Pasang dan buka ulang</button>
+        <nav><a id="nav-batch" href="#rename" data-tool="batch" class="nav-item" aria-current="page"><i class="ph ph-text-aa" aria-hidden="true"></i>Batch Rename</a><a id="nav-markdown" href="#markdown" data-tool="markdown" class="nav-item"><i class="ph ph-markdown-logo" aria-hidden="true"></i>Markdown</a><a id="nav-cache" href="#cache" data-tool="cache" class="nav-item"><i class="ph ph-broom" aria-hidden="true"></i>Pembersih Cache</a></nav>
+        <div class="sidebar-bottom">
+          <div class="sidebar-local"><i class="ph ph-hard-drives" aria-hidden="true"></i><span>Ruang kerja lokal<small>File tetap di perangkat ini.</small></span></div>
+          <div id="sidebar-update-bar" class="sidebar-update-bar" hidden>
+            <span id="sidebar-version" class="sidebar-version">v0.4.0</span>
+            <button id="update-check-trigger" class="sidebar-update-btn" type="button">Cek pembaruan</button>
           </div>
-        </section>
-        <div class="sidebar-bottom"><i class="ph ph-hard-drives" aria-hidden="true"></i><span>Ruang kerja lokal<small>File tetap di perangkat ini.</small></span></div>
+        </div>
       </aside>
 
       <main id="main">
@@ -106,10 +99,115 @@
           </section>
           <div class="md-keyboard-hint"><span><kbd>Ctrl S</kbd> simpan</span><span><kbd>Ctrl Shift S</kbd> simpan sebagai</span><span><kbd>Ctrl F</kbd> cari</span><span>Preview mengikuti ketikan; file disimpan saat lu memilih Simpan.</span></div>
         </section>
+
+        <section id="cache-tool" class="tool-pane" hidden aria-label="Pembersih Cache">
+          <header class="page-header cache-header">
+            <div><h1>Pembersih Cache<span class="heading-dot" aria-hidden="true">.</span></h1><p>Pantau porsi temp, log, dan cache developer sebelum memutuskan menghapus.</p></div>
+            <div class="cache-header-actions">
+              <button id="cache-add-custom" class="button secondary" type="button"><i class="ph ph-folder-simple-plus" aria-hidden="true"></i>Tambah folder</button>
+              <button id="cache-rescan" class="button primary" type="button"><i class="ph ph-arrows-clockwise" aria-hidden="true"></i>Pindai ulang</button>
+            </div>
+          </header>
+
+          <div id="cache-message" class="notice" role="status" aria-live="polite" hidden></div>
+
+          <section id="cache-drives" class="cache-drives" aria-label="Ringkasan kapasitas drive lokal" hidden></section>
+
+          <section class="workspace cache-workspace" aria-label="Daftar lokasi cache">
+            <div class="workspace-toolbar">
+              <div class="workspace-title">
+                <i class="ph ph-broom" aria-hidden="true"></i>
+                <h2>Lokasi cache</h2>
+                <span id="cache-item-count" class="count">0</span>
+                <span id="cache-reclaim-badge" class="cache-reclaim-badge">Belum dipindai</span>
+              </div>
+              <div class="toolbar-actions">
+                <button id="cache-select-temp" class="text-button" type="button" disabled>Pilih Temp &amp; Log</button>
+                <button id="cache-select-all" class="text-button" type="button" disabled>Pilih Semua</button>
+                <button id="cache-select-none" class="text-button" type="button" disabled>Kosongkan</button>
+                <span class="toolbar-divider" aria-hidden="true"></span>
+                <label class="extension-toggle"><input id="cache-show-empty" type="checkbox" />Tampilkan kosong</label>
+              </div>
+            </div>
+
+            <div id="cache-list-area" class="cache-list-area"></div>
+
+            <div class="workspace-bottom">
+              <span><i class="ph ph-shield-check" aria-hidden="true"></i>File terkunci dan symlink dilewati. Folder Info Saja tidak pernah dihapus otomatis.</span>
+              <span id="cache-selection-hint">Belum ada folder dipilih.</span>
+            </div>
+          </section>
+
+          <footer class="action-bar cache-footer-note">
+            <div class="draft-summary">
+              <span class="summary-icon"><i class="ph ph-broom" aria-hidden="true"></i></span>
+              <div>
+                <strong id="cache-summary-title">Siap memindai</strong>
+                <span id="cache-summary-description">Tidak ada file yang dihapus sebelum lu memilih dan mengonfirmasi.</span>
+              </div>
+            </div>
+            <div class="footer-actions">
+              <button id="cache-clean" class="button primary" type="button" disabled><i class="ph ph-trash" aria-hidden="true"></i><span>Bersihkan terpilih</span></button>
+            </div>
+          </footer>
+        </section>
       </main>
     </div>
 
     <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-description"></p><div class="dialog-actions"><button class="button secondary" value="cancel" autofocus>Batal</button><button id="confirm-accept" class="button primary" value="accept">Lanjutkan</button></div></form></dialog>
+
+    <aside id="update-panel" class="update-toast" aria-label="Pembaruan Saku" hidden>
+      <div class="update-toast-head">
+        <span class="update-toast-title"><i class="ph ph-sparkle" aria-hidden="true"></i><strong>Pembaruan Saku</strong></span>
+        <button id="update-close" class="icon-button update-toast-close" type="button" aria-label="Tutup notifikasi pembaruan"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </div>
+      <p id="update-status" class="update-status" role="status" aria-live="polite">Versi 0.4.0</p>
+      <p id="update-message" class="update-message" hidden></p>
+      <div id="update-notes" class="update-notes" hidden></div>
+      <progress id="update-progress" max="100" value="0" hidden aria-label="Progres unduhan"></progress>
+      <div class="update-actions">
+        <button id="update-check" class="text-button" type="button" hidden>Coba lagi</button>
+        <button id="update-later" class="button small secondary" type="button" hidden>Nanti</button>
+        <button id="update-download" class="button small primary" type="button" hidden>Unduh</button>
+        <button id="update-install" class="button small primary" type="button" hidden>Pasang dan buka ulang</button>
+      </div>
+    </aside>
+
+    <dialog id="cache-custom-dialog" class="custom-folder-dialog" aria-labelledby="cache-custom-title">
+      <form id="cache-custom-form" class="custom-folder-form">
+        <h2 id="cache-custom-title">Tambah folder pantauan</h2>
+        <p class="custom-folder-lead">Folder sistem dan root drive dilindungi otomatis oleh Saku.</p>
+        <div class="field-group">
+          <label for="cache-custom-path">Lokasi folder</label>
+          <div class="path-picker-row">
+            <input id="cache-custom-path" class="field-input" type="text" readonly placeholder="Belum ada folder dipilih" />
+            <button id="cache-pick-folder" class="button secondary small" type="button">Pilih…</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="cache-custom-name">Nama tampilan (opsional)</label>
+          <input id="cache-custom-name" class="field-input" type="text" maxlength="80" placeholder="Misal: Log Proyek Lama" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Mode pantauan</span>
+          <div class="mode-options">
+            <label class="mode-option">
+              <input id="cache-custom-mode-info" type="radio" name="cache-custom-mode" value="info" checked />
+              <div><strong>Info Saja</strong><small>Hanya pantau ukuran dan buka di Explorer. Tidak bisa dicentang untuk dihapus.</small></div>
+            </label>
+            <label class="mode-option">
+              <input id="cache-custom-mode-clean" type="radio" name="cache-custom-mode" value="clean" />
+              <div><strong>Bisa Dibersihkan</strong><small>Bisa dipilih untuk membersihkan isi folder. Folder induk tetap dipertahankan.</small></div>
+            </label>
+          </div>
+        </div>
+        <p id="cache-custom-error" class="custom-folder-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cache-custom-cancel" class="button secondary" type="button">Batal</button>
+          <button id="cache-custom-save" class="button primary" type="submit">Simpan folder</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
